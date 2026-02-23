@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#f8f6f0">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="description" content="Forest风格番茄时钟 - 种树专注，提高效率">
+    
+    <title>Forest 番茄时钟</title>
+    
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app">
+        <!-- 自然背景装饰 -->
+        <div class="bg-decoration">
+            <div class="nature-element tree-1"></div>
+            <div class="nature-element tree-2"></div>
+            <div class="nature-element hill-1"></div>
+            <div class="nature-element hill-2"></div>
+            <div class="nature-element sun"></div>
+        </div>
+
+        <!-- 主容器 -->
+        <div class="container">
+            <!-- 头部 -->
+            <header class="header">
+                <h1 class="logo">
+                    <span class="logo-icon">🌲</span>
+                    <span>Forest</span>
+                </h1>
+                <div class="header-actions">
+                    <button class="icon-btn" id="soundToggle" title="白噪音">🔊</button>
+                    <button class="icon-btn" id="themeToggle" title="切换主题">🌙</button>
+                    <button class="icon-btn" id="statsToggle" title="统计">📊</button>
+                    <button class="icon-btn" id="notificationToggle" title="通知">🔔</button>
+                </div>
+            </header>
+
+            <!-- 主内容区 -->
+            <main class="main">
+                <!-- 计时器区域 -->
+                <div class="timer-section">
+                    <!-- 模式切换 -->
+                    <div class="mode-tabs">
+                        <button class="mode-btn active" data-mode="pomodoro" data-time="25">
+                            <span class="mode-icon">🌲</span>
+                            <span class="mode-name">专注</span>
+                            <span class="mode-time">25分</span>
+                        </button>
+                        <button class="mode-btn" data-mode="shortBreak" data-time="5">
+                            <span class="mode-icon">☕</span>
+                            <span class="mode-name">小憩</span>
+                            <span class="mode-time">5分</span>
+                        </button>
+                        <button class="mode-btn" data-mode="longBreak" data-time="15">
+                            <span class="mode-icon">🌴</span>
+                            <span class="mode-name">长休</span>
+                            <span class="mode-time">15分</span>
+                        </button>
+                    </div>
+
+                    <!-- 计时器圆环 -->
+                    <div class="timer-display">
+                        <div class="timer-ring">
+                            <svg class="progress-ring" viewBox="0 0 260 260">
+                                <circle class="progress-ring-bg" cx="130" cy="130" r="110"/>
+                                <circle class="progress-ring-fill" cx="130" cy="130" r="110"/>
+                            </svg>
+                            <div class="timer-content">
+                                <div class="time" id="timer">25:00</div>
+                                <div class="timer-status" id="timerStatus">种下一棵树</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 树苗成长可视化 -->
+                    <div class="tree-visualization" id="treeContainer">
+                        <!-- SVG tree will be rendered here -->
+                    </div>
+
+                    <!-- 当前任务显示 -->
+                    <div class="current-task" id="currentTaskDisplay">
+                        <span class="task-label">正在培育</span>
+                        <span class="task-name" id="currentTaskName">选择一棵树苗</span>
+                    </div>
+
+                    <!-- 控制按钮 -->
+                    <div class="controls">
+                        <button class="btn btn-primary" id="startBtn">
+                            <span class="btn-icon">▶</span>
+                            <span>开始</span>
+                        </button>
+                        <button class="btn btn-secondary" id="pauseBtn" disabled>
+                            <span class="btn-icon">⏸</span>
+                            <span>暂停</span>
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn" title="重置">
+                            <span class="btn-icon">↺</span>
+                            <span>重置</span>
+                        </button>
+                    </div>
+
+                    <!-- 自定义时间 -->
+                    <div class="custom-time">
+                        <label class="custom-label">⏱ 自定义时长</label>
+                        <div class="custom-inputs">
+                            <input type="range" class="time-slider" id="timeSlider" min="1" max="60" value="25">
+                            <div class="time-input-wrapper">
+                                <input type="number" class="time-input" id="customMinutes" min="1" max="60" value="25">
+                                <span class="time-unit">分</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 任务管理区域 -->
+                <div class="tasks-section">
+                    <div class="tasks-header">
+                        <h2 class="section-title">🌱 我的树苗</h2>
+                        <button class="btn-add" id="addTaskBtn">+ 新树苗</button>
+                    </div>
+
+                    <!-- 任务列表 -->
+                    <div class="tasks-list" id="tasksList">
+                        <div class="empty-state">
+                            <div class="empty-icon">🌿</div>
+                            <p>还没有树苗</p>
+                            <p class="empty-hint">种下一棵小树苗，开始专注之旅</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 今日统计 -->
+                <div class="stats-section">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-value" id="completedCount">0</span>
+                            <span class="stat-label">总专注</span>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-value" id="todayMinutes">0</span>
+                            <span class="stat-label">今日分钟</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- 添加任务模态框 -->
+        <div class="modal" id="taskModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">🌱 种下一棵树苗</h3>
+                    <button class="modal-close" id="closeModal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">树苗名称</label>
+                        <input type="text" class="form-input" id="taskNameInput" placeholder="给这棵小树苗起个名字...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">预计需要多少个专注周期</label>
+                        <div class="pomodoro-estimate">
+                            <button class="estimate-btn selected" data-count="1">1</button>
+                            <button class="estimate-btn" data-count="2">2</button>
+                            <button class="estimate-btn" data-count="3">3</button>
+                            <button class="estimate-btn" data-count="4">4</button>
+                            <button class="estimate-btn" data-count="5">5+</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-tertiary" id="cancelTask">取消</button>
+                    <button class="btn btn-primary" id="saveTask">种下</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 白噪音面板 -->
+        <div class="panel sound-panel" id="soundPanel">
+            <div class="panel-header">
+                <h3>🎵 白噪音</h3>
+                <button class="panel-close" onclick="document.getElementById('soundPanel').classList.remove('show')">×</button>
+            </div>
+            <div class="panel-body">
+                <div class="sound-options">
+                    <button class="sound-btn" data-sound="rain">
+                        <span class="sound-icon">🌧️</span>
+                        <span class="sound-name">森林雨声</span>
+                    </button>
+                    <button class="sound-btn" data-sound="birds">
+                        <span class="sound-icon">🐦</span>
+                        <span class="sound-name">鸟鸣</span>
+                    </button>
+                    <button class="sound-btn" data-sound="forest">
+                        <span class="sound-icon">🌲</span>
+                        <span class="sound-name">森林氛围</span>
+                    </button>
+                    <button class="sound-btn" data-sound="none">
+                        <span class="sound-icon">🔇</span>
+                        <span class="sound-name">静音</span>
+                    </button>
+                </div>
+                <div class="volume-control">
+                    <label>音量</label>
+                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30">
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计面板 -->
+        <div class="panel stats-panel" id="statsPanel">
+            <div class="panel-header">
+                <h3>📊 专注统计</h3>
+                <button class="panel-close" onclick="document.getElementById('statsPanel').classList.remove('show')">×</button>
+            </div>
+            <div class="panel-body">
+                <div class="chart-container">
+                    <canvas id="dailyChart"></canvas>
+                </div>
+                <div class="stats-summary">
+                    <div class="summary-item">
+                        <span class="summary-label">本周专注</span>
+                        <span class="summary-value" id="weeklyTotal">0 次</span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">总专注时长</span>
+                        <span class="summary-value" id="totalHours">0 小时</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 完成提示 -->
+        <div class="completion-toast" id="completionToast">
+            <span class="toast-icon">🌳</span>
+            <p class="toast-title">树木长成！</p>
+            <p class="toast-message">你真棒，又完成了一个专注周期</p>
+        </div>
+
+        <!-- 遮罩层 -->
+        <div class="overlay" id="overlay"></div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+</body>
+</html>
